@@ -1,0 +1,10 @@
+#include "loopJogo.h"
+#include "loopInterface.h"
+
+int main(){
+    int jogo = 1;
+    while(jogo!=0){
+        if(jogo==1) jogo = LoopInterface();
+        else if(jogo==2) jogo = LoopJogo();
+    }
+}
