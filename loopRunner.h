@@ -4,7 +4,7 @@
 #include <time.h>
 
 
-int LoopRunner(void) {
+int LoopRunner() {
     srand(time(NULL));
 
     InitWindow(600, 420, "Tetris foda");
@@ -82,6 +82,10 @@ int LoopRunner(void) {
             if(matriz[21-posYRunner+1][posXRunner]==0 && matriz[21-posYRunner+2][posXRunner]==0) posYRunner--;
             posYRunner++;
             matriz[21-posYRunner+1][posXRunner] = 0; 
+        }
+        if(IsKeyPressed(KEY_DOWN) && matriz[21-posYRunner+1][posXRunner]!=1){
+            posYRunner--;
+            matriz[21-posYRunner-1][posXRunner] = 0; 
         }
         printf("%d, %d, %d\n", matriz[21-posYRunner][posXRunner+1],matriz[21-posYRunner][posXRunner-1],matriz[21-posYRunner+1][posXRunner]);
         

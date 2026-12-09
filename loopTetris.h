@@ -1,20 +1,22 @@
 #include "blocos.h"
+#include "ReaderWriter.h"
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <time.h>
 
 
-int LoopTetris(void) {
+int LoopTetris(recorde player, recorde *recordes, recorde *recente) {
     srand(time(NULL));
 
-    InitWindow(600, 420, "Tetris foda");
+    InitWindow(600, 420, "Tetris");
     SetTargetFPS(60);
     float rotacao = 0.0f;
     int blocoEscolhido = 0, linhaCompleta = 1, perdeu = 0;
     int posXTetris = 4, posYTetris = 0;
     int jogadorTetris[4][2] = {0};
 
-    int pontuacao = 0, pausado = 0;
+    int pontuacao = 0, pausado = 0, salvou=0;
     int matriz[22][10] = {0};
     for(int i=0; i<10; i++){
         matriz[21][i] = 1;
@@ -136,9 +138,18 @@ int LoopTetris(void) {
             DrawText("Pausado", 250, 180, 20, WHITE);
         }
         if(perdeu==1){
+            
             Color corFoda = {0, 0, 0, 120};
             DrawRectangle(0,0,600,420, corFoda);
             DrawText("Perdeu. Aperte R para recomeçar", 200, 180, 20, WHITE);
+            if(salvou==0){
+                player.recorde = pontuacao;
+                printf("%d", player.recorde);
+                reader(recordes, 1);
+                sorterRecorde(recordes, player);
+                writer(recordes);
+                salvou = 1;
+            }
         }
         
         EndDrawing();
