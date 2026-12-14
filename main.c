@@ -1,6 +1,7 @@
 #include "loopRunner.h"
 #include "loopTetris.h"
 #include "loopInterface.h"
+#include "loopControles.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -17,5 +18,6 @@ int main(){
         if(jogo==1) jogo = LoopInterface();
         else if(jogo==2) jogo = LoopRunner();
         else if(jogo==3) jogo = LoopTetris(player, recordes, recentes);
+        else if(jogo==4) jogo = LoopControles();
     }
 }
