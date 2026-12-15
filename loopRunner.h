@@ -1,4 +1,5 @@
 #include "blocos.h"
+#include "runner.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <time.h>
@@ -6,7 +7,11 @@
 
 int LoopRunner() {
     srand(time(NULL));
+    struct sobrevivente jogador = {.x = 140, .y = 500, .largura = 20, .altura = 20, 
+                                .velocidade = 300, .velocidadey = 200, .estado = caindo, 
+                                .limite_pulo = 0,};
 
+    
     InitWindow(600, 420, "Tetris foda");
     SetTargetFPS(60);
     float rotacao = 0.0f;
@@ -23,14 +28,40 @@ int LoopRunner() {
     }
 
     float tempoPassadoTetris = 0;
+    float tempoParado = 0;
+    float anterior[2] = {0};
 
     while (!WindowShouldClose()) {
+        if(anterior[0]!= floorf(jogador.y/20) ||
+           anterior[1]!= floorf((jogador.x - 40)/20)){
+        anterior[0] = floorf(jogador.y/20);
+        anterior[1] = floorf((jogador.x - 40)/20);
+        tempoParado = tempoAtual;
+        }
+        else{
+            if(tempoAtual-tempoParado>6) perdeu = -1;
+        }
+        
+            
+        matriz[(int)jogador.y/20][(int)(jogador.x - 40)/20] = 2;
         if(perdeu == 0 && pausado == 0) tempoAtual = GetTime();
         if(pausado==0 && perdeu==0){
             if(IsKeyDown(83)){tempoPassadoTetris-=0.1;}
             if(IsKeyPressed(65)){posXTetris--;}
             if(IsKeyPressed(68)){posXTetris++;}
             if(IsKeyPressed(67)){rotacao+=0.5;}
+
+            float dt = GetFrameTime();
+            float x_anterior = jogador.x;
+            jogador.x = Horizontal(jogador.x, dt, jogador.velocidade);
+            jogador = ColisaoHorizontal(jogador, x_anterior, matriz);
+            
+            float pos_anterior = jogador.y + jogador.altura;
+            jogador = Vertical(jogador, dt);
+
+            jogador = ColisaoVertical(jogador, pos_anterior, matriz);
+
+            jogador = VerificarApoio(jogador, matriz);
 
             
             if(jogadorTetris[0][0]< 0  || jogadorTetris[1][0]< 0  || jogadorTetris[2][0]< 0  || jogadorTetris[3][0]< 0 ){posXTetris++;}
@@ -41,19 +72,26 @@ int LoopRunner() {
                 posYTetris++;
             }
 
-        //desenhar a peça do jogador
-        for(int i=0; i<4; i++){
-            DrawRectangle(jogadorTetris[i][0]+40, jogadorTetris[i][1], 20, 20, BLACK);
-            if(matriz[(jogadorTetris[i][1]/20)+1][(jogadorTetris[i][0]/20)] == 1){
-                posXTetris =4; posYTetris = 0;
-                blocoEscolhido = rand();
+            //desenhar a peça do jogador
+            for(int i=0; i<4; i++){
+                DrawRectangle(jogadorTetris[i][0]+40, jogadorTetris[i][1], 20, 20, BLACK);
                 for(int j=0; j<4; j++){
-                    if(matriz[jogadorTetris[j][1]/20][(jogadorTetris[j][0])/20]==2) perdeu=-1;
-                    matriz[jogadorTetris[j][1]/20][(jogadorTetris[j][0])/20] = 1;
-                    
+                    if(matriz[jogadorTetris[j][1]/20][(jogadorTetris[j][0])/20]!=matriz[0][4]){
+                        if(matriz[jogadorTetris[j][1]/20][(jogadorTetris[j][0])/20]==2){
+                            if(jogador.y+20<400) jogador.y+=1;
+                            
+                        }
+                    }
+                }
+                if(matriz[(jogadorTetris[i][1]/20)+1][(jogadorTetris[i][0]/20)] == 1){
+                    posXTetris =4; posYTetris = 0;
+                    blocoEscolhido = rand();
+                    for(int j=0; j<4; j++){
+                        if(matriz[jogadorTetris[j][1]/20][(jogadorTetris[j][0])/20]==2) perdeu=-1;
+                        matriz[jogadorTetris[j][1]/20][(jogadorTetris[j][0])/20] = 1;if(matriz[jogadorTetris[j][1]/20][(jogadorTetris[j][0])/20]==2) perdeu=-1;
+                    }
                 }
             }
-        }
         //as peças possiveis do jogador Tetris
         if(1){
         if(blocoEscolhido%8 == 0) blocoT(posXTetris, posYTetris, rotacao, jogadorTetris);
@@ -67,28 +105,7 @@ int LoopRunner() {
         }
         }
 
-        matriz[21-posYRunner][posXRunner] = 2;
-        if(IsKeyPressed(KEY_RIGHT) && matriz[21-posYRunner][posXRunner+1]!=1){
-            posXRunner++;
-            matriz[21-posYRunner][posXRunner-1] = 0;
-            if(matriz[21-posYRunner+1][posXRunner]==0) posYRunner--;
-        }
-        if(IsKeyPressed(KEY_LEFT) && matriz[21-posYRunner][posXRunner-1]!=1){
-            posXRunner--;
-            matriz[21-posYRunner][posXRunner+1] = 0;
-            if(matriz[21-posYRunner+1][posXRunner]==0) posYRunner--;
-        }
-        if(IsKeyPressed(KEY_UP) && matriz[21-posYRunner-1][posXRunner]!=1){
-            if(matriz[21-posYRunner+1][posXRunner]==0 && matriz[21-posYRunner+2][posXRunner]==0) posYRunner--;
-            posYRunner++;
-            matriz[21-posYRunner+1][posXRunner] = 0; 
-        }
-        if(IsKeyPressed(KEY_DOWN) && matriz[21-posYRunner+1][posXRunner]!=1){
-            posYRunner--;
-            matriz[21-posYRunner-1][posXRunner] = 0; 
-        }
-        printf("%d, %d, %d\n", matriz[21-posYRunner][posXRunner+1],matriz[21-posYRunner][posXRunner-1],matriz[21-posYRunner+1][posXRunner]);
-        
+         
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
@@ -122,15 +139,21 @@ int LoopRunner() {
         for(int i=0; i<21; i++){
             linhaCompleta = 1;
             for(int j=0; j<10; j++){
-                if(matriz[i][j] == 0){
+                if(matriz[i][j] != 1){
                     linhaCompleta = 0;
                 }
                 if(matriz[i][j] == 1){
                     DrawRectangle(j*20+40, i*20, 20, 20, BLACK);
                 }
-                if(matriz[i][j] == 2 && perdeu!=-1){
-                    DrawRectangle(j*20+40, i*20, 20, 20, RED);
+                else if(matriz[i][j] == matriz[(int)jogador.y/20][(int)(jogador.x - 40)/20] 
+                        && perdeu!=-1){
+                    DrawRectangle(j*20+40, i*20, 20, 20, GREEN);
+                    DesenharPersonagem(jogador);
                 }
+                else{
+                    matriz[i][j] = 0;
+                }
+                
             }
             if(linhaCompleta == 1){
                 for(int j = i; j > 0; j--){

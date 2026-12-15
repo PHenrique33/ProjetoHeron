@@ -1,0 +1,164 @@
+#include <math.h>
+#include "runner.h"
+#include "raylib.h"
+
+float Horizontal(float a, float b, float c){
+    if (IsKeyDown(KEY_RIGHT)){
+        a += b * c;
+    }
+    if (IsKeyDown(KEY_LEFT)){
+        a -= b * c;
+    }
+
+    if (a < 40){
+        a = 40;
+    }
+    if (a > 224){
+        a = 224;
+    }
+    return a;
+}
+
+float queda(float a, float b, float c){
+   a += b * c;
+   if(a >400){
+    a = 400;
+   }
+   return a;
+
+}
+
+float subida(float a, float b, float c, float d){
+   a -= b * c;
+   if(a  < d){
+    a = d;
+   }
+   return a;
+
+}
+
+
+
+
+struct sobrevivente Vertical(struct sobrevivente jogador, float dt){
+   
+    if(jogador.estado == no_chao && IsKeyPressed(KEY_UP)){
+    jogador.limite_pulo = jogador.y - 110;
+    jogador.estado = subindo;
+    }
+   
+    if (jogador.estado == subindo){
+        jogador.y = subida(jogador.y, dt, jogador.velocidadey,jogador.limite_pulo);
+    }
+
+    if(jogador.estado == subindo && jogador.y == jogador.limite_pulo){jogador.estado = caindo;}
+
+    else if(jogador.estado == caindo){
+        jogador.y = queda(jogador.y, dt, jogador.velocidadey);
+
+        if(jogador.y == 400){
+            jogador.estado = no_chao;
+        }
+    }
+   return jogador;
+}
+
+struct indices calcularindices(struct sobrevivente jogador){
+    struct indices ind;
+    ind.linha_inicial = jogador.y/20;
+    ind.linha_final = ceilf((jogador.y+jogador.altura)/20) - 1;
+    ind.coluna_inicial = (jogador.x - 40)/20;
+    ind.coluna_final = ceilf((jogador.x+jogador.largura-40)/20) - 1;
+    ind.linha_de_apoio = ind.linha_final+1;
+    return ind;
+}
+
+struct sobrevivente ColisaoHorizontal(struct sobrevivente jogador, float x_anterior, int matriz[22][10]){
+   
+    struct indices ind = calcularindices(jogador);
+
+   for(int i = ind.linha_inicial; i <= ind.linha_final; i++){
+        if(i >= 0 && i <= 21){
+            for(int j = ind.coluna_inicial; j <= ind.coluna_final; j++){
+                if( j >= 0 && j <= 9){
+                    if(matriz[i][j] == 1){
+                        if(jogador.x > x_anterior && x_anterior + jogador.largura <= j*20+40){
+                            jogador.x = j*20+40 - jogador.largura;
+                        }
+                        if(jogador.x < x_anterior && x_anterior >= j*20+40+20){
+                            jogador.x = j*20+40+20 ;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return jogador;
+}
+
+struct sobrevivente ColisaoVertical(struct sobrevivente jogador,float pos_anterior, int matriz[22][10]){
+    
+    struct indices ind = calcularindices(jogador);
+
+    
+    for(int i = ind.linha_inicial; i <= ind.linha_final; i++){
+        if(i >= 0 && i <= 21){
+        for(int j = ind.coluna_inicial; j <= ind.coluna_final; j++){
+            if (j >= 0 && j <= 9){
+                if(matriz[i][j] == 1){
+                    if(pos_anterior <= i*20){
+                        if(jogador.estado == caindo){
+                            jogador.y = i*20-20;
+                            jogador.estado = no_chao;
+                        }
+                    }
+                    if(pos_anterior - jogador.altura >= i*20+20 && jogador.estado == subindo){
+                        jogador.y = i*20+20;
+                        jogador.estado = caindo;
+                    }
+                }
+                
+            }
+
+
+        }
+    }}
+    return jogador;
+}
+
+struct sobrevivente VerificarApoio(struct sobrevivente jogador, int matriz [22][10]){
+    
+    struct indices ind = calcularindices(jogador);
+    
+    bool apoiado = false;
+    if(jogador.estado == no_chao ){
+        for(int i = ind.coluna_inicial; i<= ind.coluna_final; i++){
+             if(ind.linha_de_apoio >= 0 && ind.linha_de_apoio <= 21 &&
+                   i >= 0 && i <= 9 ){
+            if(matriz[ind.linha_de_apoio][i] == 1){
+                apoiado = true;
+            }
+        }}
+        if (apoiado == false){
+            jogador.estado = caindo;
+        }}
+    return jogador;
+}
+
+void DesenharPersonagem(struct sobrevivente jogador){
+    DrawRectangle(jogador.x,jogador.y,
+                 jogador.largura,jogador.altura, RED);
+}
+
+void DesenharMatriz(int matriz[22][10]){
+    for(int i = 0; i < 22; i++){
+        for(int j = 0; j < 10; j++){
+                if(matriz[i][j] == 1){
+                    DrawRectangle(j*20+40, i*20, 20,20,BLUE);
+                }
+                if(matriz[i][j] == 0){
+                    DrawRectangle(j*20+40, i*20, 20,20,RED);
+                }
+            }
+        }
+    }
