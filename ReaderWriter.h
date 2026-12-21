@@ -57,3 +57,13 @@ int writer(recorde *recordes){
     fclose(pRecordeEscritor);
     return 0;
 }
+void clear(){
+    FILE *pRecordeEscritor = fopen("Memoria/Recente.csv", "w");
+    fclose(pRecordeEscritor);
+}
+int writerRecentes(fila recente){
+    FILE *pRecordeEscritor = fopen("Memoria/Recente.csv", "a");
+    fprintf(pRecordeEscritor, "%s, %d\n", recente.nome, recente.pontuacao);
+    fclose(pRecordeEscritor);
+    return 0;
+}

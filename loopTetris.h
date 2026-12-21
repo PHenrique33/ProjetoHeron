@@ -6,7 +6,7 @@
 #include <time.h>
 
 
-int LoopTetris(recorde player, recorde *recordes, recorde *recente) {
+int LoopTetris(recorde player, recorde *recordes, fila *recente) {
     srand(time(NULL));
 
     InitWindow(600, 420, "Tetris");
@@ -148,6 +148,10 @@ int LoopTetris(recorde player, recorde *recordes, recorde *recente) {
                 reader(recordes, 1);
                 sorterRecorde(recordes, player);
                 writer(recordes);
+                
+                push(recente, player.nome, pontuacao);
+                pop(recente);
+                
                 salvou = 1;
             }
         }
