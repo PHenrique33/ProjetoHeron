@@ -1,9 +1,9 @@
-#include "fila.h"
+#include "Headers/fila.h"
 
-#include "loopRunner.h"
-#include "loopTetris.h"
-#include "loopInterface.h"
-#include "loopControles.h"
+#include "Loops/loopRunner.h"
+#include "Loops/loopTetris.h"
+#include "Loops/loopInterface.h"
+#include "Loops/loopControles.h"
 
 #include <stdio.h>
 #include <stdlib.h>

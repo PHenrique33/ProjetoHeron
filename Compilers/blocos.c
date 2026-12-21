@@ -1,4 +1,4 @@
-#include "blocos.h"
+#include "../Headers/blocos.h"
 
 void blocoT(int x, int y, float giro, int blocosAtuais[4][2]) {
     giro = giro * PI;
